@@ -1,0 +1,23 @@
+{
+  "name": "bank-poc",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/frontend",
+    "apps/bff",
+    "apps/backend"
+  ],
+  "scripts": {
+    "frontend": "npm run dev --workspace=apps/frontend",
+    "bff":      "npm run dev --workspace=apps/bff",
+    "backend":  "npm run dev --workspace=apps/backend",
+    "dev":      "concurrently -n backend,bff,frontend -c green,yellow,blue \"npm run backend\" \"npm run bff\" \"npm run frontend\""
+  },
+  "engines": {
+    "node": ">=24.0.0",
+    "npm": ">=11.0.0"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
