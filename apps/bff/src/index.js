@@ -30,7 +30,7 @@ app.use(auth({
   authorizationParams: {
     response_type: 'code',     
     audience: process.env.API_AUDIENCE,
-    scope: 'openid profile email',
+    scope: 'openid profile email read:accounts read:transactions write:accounts',
   },
   routes: {
     callback: '/callback',
@@ -73,6 +73,24 @@ app.get('/post-login', (req, res) => {
 });
 
 app.use('/api/accounts', accountsRouter);
+
+app.get('/permissions', (req, res) => {
+  if (!req.oidc.isAuthenticated()) {
+    return res.status(401).json({ error: 'Not authenticated' });
+  }
+
+  const { access_token } = req.oidc.accessToken;
+
+  // Decode the token payload (no need to verify — BFF already did that via OIDC)
+  const payload = JSON.parse(
+    Buffer.from(access_token.split('.')[1], 'base64url').toString()
+  );
+
+  res.json({
+    scopes: (payload.scope || '').split(' ').filter(Boolean),
+    permissions: payload.permissions || [],
+  });
+});
 
 app.use((err, req, res, next) => {
   console.error(err.message);
